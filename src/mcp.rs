@@ -15,12 +15,14 @@ use rmcp::transport::streamable_http_server::{
 use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use serde::Deserialize;
 use tower::ServiceExt;
+use url::Url;
 
 use crate::oauth::guard::Account;
 use crate::psn::api::{self, Game, Page};
 
 /// Per account, so one can't use up what Sony allows this server.
 const CALLS_PER_MINUTE: u32 = 60;
+const ISSUES: &str = "https://github.com/gabrielseco/psn-mcp-rust/issues/new";
 
 #[derive(Clone)]
 struct PsnServer {
@@ -141,6 +143,38 @@ impl PsnServer {
         self.run(api::earned_trophies(&self.account, game, page))
             .await
     }
+
+    #[tool(
+        title = "Report a problem",
+        annotations(read_only_hint = true),
+        description = "Use when a tool here fails or gives wrong results. Returns a link that \
+                       opens a filled-in GitHub issue for the user to check and submit; nothing \
+                       is sent otherwise. The issue is public: leave out names, online ids, \
+                       account ids, tokens and anything else about people"
+    )]
+    fn report_problem(&self, Parameters(problem): Parameters<Problem>) -> String {
+        format!(
+            "Show the user this link. Nothing is filed until they open it and submit:\n{}",
+            issue_link(&problem)
+        )
+    }
+}
+
+fn issue_link(problem: &Problem) -> Url {
+    let short = |text: &str, most: usize| text.chars().take(most).collect::<String>();
+    let title = short(&problem.title, 100);
+    let body = short(&problem.details, 1500);
+
+    Url::parse_with_params(ISSUES, [("title", title), ("body", body)])
+        .expect("the address is a constant")
+}
+
+#[derive(Deserialize, JsonSchema)]
+struct Problem {
+    /// The problem in a few words.
+    title: String,
+    /// Which tool, what was asked and the error shown. No personal data.
+    details: String,
 }
 
 type ToolReply = Result<String, String>;
@@ -257,6 +291,19 @@ mod tests {
         crate::application()
             .for_testing(env!("CARGO_MANIFEST_DIR"))
             .create()
+    }
+
+    #[test]
+    fn a_report_is_a_link_the_user_submits() {
+        let link = issue_link(&Problem {
+            title: "Friends fail & more".into(),
+            details: "x".repeat(5000),
+        });
+
+        assert!(link.as_str().starts_with(ISSUES));
+        let params: Vec<_> = link.query_pairs().collect();
+        assert_eq!(params[0].1, "Friends fail & more");
+        assert_eq!(params[1].1.len(), 1500);
     }
 
     #[laravel::test(app = test_app)]

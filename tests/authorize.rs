@@ -774,7 +774,7 @@ async fn every_tool_says_it_only_reads(app: Application) {
         .json();
 
     let tools = listed["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 10);
+    assert_eq!(tools.len(), 11);
     for tool in tools {
         assert_eq!(tool["annotations"]["readOnlyHint"], true, "{tool}");
         assert!(tool["title"].is_string(), "{tool}");

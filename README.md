@@ -22,7 +22,8 @@ Then type `/mcp` and choose `psn` to sign in.
 password.
 
 Read the [privacy note](https://psn.rogal.app/privacy) first: whoever runs a
-server holds access to the accounts connected to it. To reconnect or delete your
+server holds access to the accounts connected to it. If something fails, ask your agent to report the problem: it gives you a link to a
+filled-in GitHub issue for you to check and submit. To reconnect or delete your
 account, open `/psn`.
 
 Only the Claude and ChatGPT connectors and apps on your own machine can ask for access.
