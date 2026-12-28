@@ -1,0 +1,11 @@
+/target
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+credentials.json
+.claude/
+
+# pr-shots / Wrangler login cache: names the Cloudflare account.
+.wrangler/

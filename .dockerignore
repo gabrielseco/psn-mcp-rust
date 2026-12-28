@@ -1,0 +1,6 @@
+target
+.env*
+.git
+.claude
+storage
+.wrangler

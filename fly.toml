@@ -1,0 +1,37 @@
+# See DEPLOY.md.
+app = "psn-mcp-rust"
+primary_region = "fra"
+
+[env]
+  # Must be the public address: clients are sent here, and other Host names are refused.
+  APP_URL = "https://psn.rogal.app"
+  # So rate limits count the real caller. Fly's proxy connects from a private address,
+  # and adds the app's public IP after the caller's. Check these with `fly ips list`.
+  TRUSTED_PROXIES = "172.16.0.0/12,66.241.125.25,2a09:8280:1::275:8b64:0"
+
+# SQLite. A volume belongs to one machine, so run exactly one.
+[[mounts]]
+  source = "psn_data"
+  destination = "/app/storage"
+  initial_size = "1gb"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_start_machines = true
+  auto_stop_machines = "stop"
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/up"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+    [http_service.checks.headers]
+      Host = "psn.rogal.app"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
